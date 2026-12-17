@@ -121,13 +121,18 @@ type NetworkNames =
   | 'mantle-testnet'
   | 'tenderly'
   | 'clarity'
+// Without ALCHEMY_API_KEY (or a <NETWORK>_RPC_URL) each mainnet falls back to
+// a keyless public endpoint rather than '', so the scheduled jobs that run
+// tasks through this config keep working when no Alchemy key is set. Public
+// nodes throttle and cap eth_getLogs ranges: a long log scan wants an
+// override that serves them.
 const networkUrls: Record<NetworkNames, string> = {
   // Main Networks
   mainnet:
     process.env.MAINNET_RPC_URL ??
     (ALCHEMY_API_KEY
       ? `https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
-      : ''),
+      : 'https://eth.drpc.org'),
   
    'mainnet-live-fork':
       process.env.MAINNET_LIVE_FORK_RPC_URL ??  '',
@@ -137,12 +142,12 @@ const networkUrls: Record<NetworkNames, string> = {
     process.env.POLYGON_RPC_URL ??
     (ALCHEMY_API_KEY
       ? `https://polygon-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
-      : ''),
+      : 'https://polygon-rpc.com'),
   arbitrum:
     process.env.ARBITRUM_RPC_URL ??
     (ALCHEMY_API_KEY
       ? `https://arb-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
-      : ''),
+      : 'https://arb1.arbitrum.io/rpc'),
   // Alchemy's BNB Smart Chain slug is bnb-mainnet, not bsc-mainnet, and it
   // resolves and answers like the chains above. Wired the same way they are
   // because the dataseed below cannot do the one thing a monitor needs: it
@@ -160,14 +165,14 @@ const networkUrls: Record<NetworkNames, string> = {
   process.env.BASE_RPC_URL ??
   (ALCHEMY_API_KEY
     ? `https://base-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
-    : ''),
+    : 'https://mainnet.base.org'),
 
 
     optimism:
   process.env.OPTIMISM_RPC_URL ??
   (ALCHEMY_API_KEY
     ? `https://opt-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
-    : ''),
+    : 'https://mainnet.optimism.io'),
 
 
       katana: process.env.KATANA_RPC_URL ?? 'https://rpc.katana.network/', 

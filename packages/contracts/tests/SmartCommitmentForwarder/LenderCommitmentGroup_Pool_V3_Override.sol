@@ -142,4 +142,9 @@ contract LenderCommitmentGroup_Pool_V3_Override is LenderCommitmentGroup_Pool_V3
     function public_getPoolTotalEstimatedValue() public view returns (uint256) {
         return getPoolTotalEstimatedValue();
     }
+
+    // simulates a pool initialized by an implementation that did not register a short-window route
+    function force_set_shortWindowPriceRouteHash(bytes32 _hash) public {
+        shortWindowPriceRouteHash = _hash;
+    }
 }

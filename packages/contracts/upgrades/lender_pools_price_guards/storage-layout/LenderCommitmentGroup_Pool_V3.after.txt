@@ -1,0 +1,44 @@
+# slot offset label type  (forge inspect storageLayout, after this change)
+   0  0 _initialized uint8
+   0  1 _initializing bool
+   1  0 __gap uint256[50]
+  51  0 _owner address
+  52  0 __gap uint256[49]
+ 101  0 _status uint256
+ 102  0 __gap uint256[49]
+ 151  0 _balances mapping(address => uint256)
+ 152  0 _allowances mapping(address => mapping(address => uint256))
+ 153  0 _totalSupply uint256
+ 154  0 _name string
+ 155  0 _symbol string
+ 156  0 __gap uint256[45]
+ 201  0 poolSharesLastTransferredAt mapping(address => uint256)
+ 202  0 __gap uint256[50]
+ 252  0 priceAdapter address
+ 253  0 principalToken contract IERC20
+ 254  0 collateralToken contract IERC20
+ 255  0 marketId uint256
+ 256  0 totalPrincipalTokensCommitted uint256
+ 257  0 totalPrincipalTokensWithdrawn uint256
+ 258  0 totalPrincipalTokensLended uint256
+ 259  0 totalPrincipalTokensRepaid uint256
+ 260  0 excessivePrincipalTokensRepaid uint256
+ 261  0 totalInterestCollected uint256
+ 262  0 liquidityThresholdPercent uint16
+ 262  2 collateralRatio uint16
+ 262  4 maxLoanDuration uint32
+ 262  8 interestRateLowerBound uint16
+ 262 10 interestRateUpperBound uint16
+ 263  0 activeBids mapping(uint256 => bool)
+ 264  0 activeBidsAmountDueRemaining mapping(uint256 => uint256)
+ 265  0 tokenDifferenceFromLiquidations int256
+ 266  0 firstDepositMade bool
+ 267  0 withdrawDelayTimeSeconds uint256
+ 268  0 priceRouteHash bytes32
+ 269  0 maxPrincipalPerCollateralAmount uint256
+ 270  0 lastUnpausedAt uint256
+ 271  0 paused bool
+ 271  1 borrowingPaused bool
+ 271  2 liquidationAuctionPaused bool
+ 272  0 shortWindowPriceRouteHash bytes32
+ 273  0 borrowLimits struct LenderCommitmentGroupGuards.BorrowLimits

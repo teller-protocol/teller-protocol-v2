@@ -27,6 +27,7 @@ import "../../../interfaces/IProtocolPausingManager.sol";
 
 
  import "../../../interfaces/IPriceAdapter.sol";
+import { LenderCommitmentGroupGuards } from "./LenderCommitmentGroupGuards.sol";
 
 import "../../../interfaces/ISmartCommitmentForwarder.sol";
 
@@ -102,7 +103,8 @@ contract LenderCommitmentGroup_Pool_V3 is
 
 
     
-    uint256 public immutable MIN_TWAP_INTERVAL = 3;
+    /// @notice Minimum TWAP (seconds) for every hop of the price route, enforced in initialize and setPriceRoute.
+    uint256 public immutable MIN_TWAP_INTERVAL = LenderCommitmentGroupGuards.MIN_TWAP_INTERVAL;
 
     uint256 public immutable UNISWAP_EXPANSION_FACTOR = 2**96;
 
@@ -166,6 +168,18 @@ contract LenderCommitmentGroup_Pool_V3 is
     bool public paused;
     bool public borrowingPaused;
     bool public liquidationAuctionPaused;
+
+    // ---- appended storage (new state goes below this line only) ----
+
+    /// @notice The price route registered with the adapter with every hop at a 60s TWAP; used by the deviation check.
+    bytes32 public shortWindowPriceRouteHash;
+
+    /// @notice Borrow cap per time window and max price deviation at borrow time. All zero (disabled) by default.
+    LenderCommitmentGroupGuards.BorrowLimits public borrowLimits;
+
+    event PriceRouteUpdated(address indexed priceAdapter, bytes32 oldRouteHash, bytes32 newRouteHash);
+    event BorrowLimitsSet(uint256 maxBorrowPerWindow, uint32 borrowWindowSeconds);
+    event MaxPriceDeviationSet(uint16 maxPriceDeviationBps);
 
 
    
@@ -237,14 +251,24 @@ contract LenderCommitmentGroup_Pool_V3 is
 
 
     modifier onlyProtocolOwner() {
-        require(
-            msg.sender == Ownable(address(TELLER_V2)).owner(),
-            "OO"
-        );
+        _requireProtocolOwner();
         _;
     }
 
     modifier onlyProtocolPauser() {
+        _requireProtocolPauser();
+        _;
+    }
+
+    // modifier bodies live in functions so each use does not copy the external call into the bytecode
+    function _requireProtocolOwner() internal view {
+        require(
+            msg.sender == Ownable(address(TELLER_V2)).owner(),
+            "OO"
+        );
+    }
+
+    function _requireProtocolPauser() internal view {
 
         address pausingManager = IHasProtocolPausingManager( address(TELLER_V2) ).getProtocolPausingManager();
 
@@ -252,7 +276,6 @@ contract LenderCommitmentGroup_Pool_V3 is
            IProtocolPausingManager( pausingManager ).isPauser(msg.sender)  ,
             "OP"
         );
-        _;
     }
 
     modifier bidIsActiveForGroup(uint256 _bidId) {
@@ -283,7 +306,9 @@ contract LenderCommitmentGroup_Pool_V3 is
     /**
      * @notice Initializes the LenderCommitmentGroup_Smart contract.
      * @param _commitmentGroupConfig Configuration for the commitment group (lending pool).
-     * @param _priceAdapterRoute Route configuration for the principal/collateral oracle.
+     * @param _priceAdapterRoute Route configuration for the principal/collateral oracle: abi.encode(PoolRoute[]) of the
+     *        adapter, 1 or 2 hops, each with twapInterval >= MIN_TWAP_INTERVAL (1800s). The venue pools must already
+     *        hold that much observation history (increaseObservationCardinalityNext, then wait), or pricing reverts ("OLD").
 
      */
    function initialize(
@@ -330,13 +355,8 @@ contract LenderCommitmentGroup_Pool_V3 is
         require( liquidityThresholdPercent <= 10000, "ILTP"); 
 
        
-        priceAdapter = _priceAdapter ;
-        
-            //internally this does checks and might revert 
-        // we register the price route with the adapter and save it locally 
-          priceRouteHash = IPriceAdapter( priceAdapter ).registerPriceRoute(
-           _priceAdapterRoute
-        );
+        // checks the TWAP floor, then registers the route and its 60s variant with the adapter
+        _setPriceRoute(_priceAdapter, _priceAdapterRoute);
 
 
        
@@ -402,6 +422,15 @@ contract LenderCommitmentGroup_Pool_V3 is
              _collateralAmount   >=
                 requiredCollateral,
             "C"
+        );
+
+        // borrow cap per window and TWAP-vs-short-window price deviation (both off unless set)
+        LenderCommitmentGroupGuards.beforeBorrowAdapter(
+            borrowLimits,
+            priceAdapter,
+            priceRouteHash,
+            shortWindowPriceRouteHash,
+            _principalAmount
         );
  
         principalToken.safeApprove(address(TELLER_V2), _principalAmount);
@@ -1096,6 +1125,63 @@ contract LenderCommitmentGroup_Pool_V3 is
         require( _seconds < MAX_WITHDRAW_DELAY_TIME , "WD");
 
         withdrawDelayTimeSeconds = _seconds;
+    }
+
+    /**
+     * @notice Replaces the pool's price adapter and route. Only Protocol Owner.
+     * @dev The route is the adapter's abi.encode(PoolRoute[]): 1 or 2 hops, each with
+     *      twapInterval >= MIN_TWAP_INTERVAL (1800s). Every venue pool in the route must already hold
+     *      enough observation history for that window (increaseObservationCardinalityNext, then wait
+     *      >= 30 min), otherwise every borrow reverts ("OLD").
+     * @param _priceAdapter The adapter to price with (the current one, or a new one).
+     * @param _priceAdapterRoute The encoded route.
+     */
+    function setPriceRoute(address _priceAdapter, bytes calldata _priceAdapterRoute)
+    external
+    onlyProtocolOwner {
+        bytes32 oldRouteHash = priceRouteHash;
+
+        _setPriceRoute(_priceAdapter, _priceAdapterRoute);
+
+        emit PriceRouteUpdated(_priceAdapter, oldRouteHash, priceRouteHash);
+    }
+
+    function _setPriceRoute(address _priceAdapter, bytes calldata _priceAdapterRoute) internal {
+        require(_priceAdapter != address(0), "PA");
+
+        bytes memory shortWindowRoute = LenderCommitmentGroupGuards.checkAdapterRoute(_priceAdapterRoute);
+
+        priceAdapter = _priceAdapter;
+        //internally the adapter also checks the route and might revert
+        priceRouteHash = IPriceAdapter(_priceAdapter).registerPriceRoute(_priceAdapterRoute);
+        shortWindowPriceRouteHash = IPriceAdapter(_priceAdapter).registerPriceRoute(shortWindowRoute);
+    }
+
+    /**
+     * @notice Caps the principal lent per window. 0 for either value disables the cap. Only Protocol Owner.
+     * @dev Fixed windows: the first loan at or after the end of a window starts the next one.
+     *      Changing the cap does not reset the amount already lent in the current window.
+     * @param _maxBorrowPerWindow Max principal per window, in principal token units.
+     * @param _borrowWindowSeconds Window length in seconds.
+     */
+    function setBorrowLimits(uint256 _maxBorrowPerWindow, uint32 _borrowWindowSeconds)
+    external
+    onlyProtocolOwner {
+        LenderCommitmentGroupGuards.setBorrowLimits(borrowLimits, _maxBorrowPerWindow, _borrowWindowSeconds);
+    }
+
+    /**
+     * @notice When a loan is accepted, revert if the route's price at its TWAP and at a 60s TWAP
+     *         differ by more than this many basis points. 0 disables. Only Protocol Owner.
+     * @dev Needs shortWindowPriceRouteHash, which is set by initialize and setPriceRoute; a pool
+     *      initialized by an older implementation must call setPriceRoute first ("SRH").
+     */
+    function setMaxPriceDeviationBps(uint16 _maxPriceDeviationBps)
+    external
+    onlyProtocolOwner {
+        require(_maxPriceDeviationBps == 0 || shortWindowPriceRouteHash != bytes32(0), "SRH");
+
+        LenderCommitmentGroupGuards.setMaxPriceDeviationBps(borrowLimits, _maxPriceDeviationBps);
     }
 
 

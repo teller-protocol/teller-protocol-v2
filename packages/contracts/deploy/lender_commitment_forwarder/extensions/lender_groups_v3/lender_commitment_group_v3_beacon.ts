@@ -37,10 +37,16 @@ const deployFn: DeployFunction = async (hre) => {
   let uniswapV3FactoryAddress  =  get_ecosystem_contract_address( hre.network.name, "uniswapV3Factory" ) ;
    
 
+  // linked into the pool implementation (TWAP floor, setPriceRoute, borrow limits)
+  const lenderCommitmentGroupGuards = await hre.deployments.get('LenderCommitmentGroupGuards')
+
   const commitmentGroupBeacon = await hre.deployBeacon<UpgradeableBeacon>(
     'LenderCommitmentGroup_Pool_V3',
     {
       customName: 'LenderCommitmentGroupBeaconV3',
+      libraries: {
+        LenderCommitmentGroupGuards: lenderCommitmentGroupGuards.address,
+      },
       unsafeAllow: ['constructor', 'state-variable-immutable','external-library-linking'],
       constructorArgs: [
         tellerV2Address,
@@ -75,6 +81,7 @@ deployFn.id = 'lender-commitment-group-beacon-v3:deploy'
 deployFn.tags = ['lender-commitment-group-beacon-v3']
 deployFn.dependencies = [
   'teller-v2:deploy',
+  'lender-commitment-group-guards:deploy',
   'smart-commitment-forwarder:deploy' ,
 //  'price-adapter-aerodrome:deploy',
    

@@ -58,6 +58,7 @@ import { Payment } from "../../../TellerV2Storage.sol";
 
 import {IUniswapPricingLibrary} from "../../../interfaces/IUniswapPricingLibrary.sol";
 import {UniswapPricingHelper} from "../../../price_oracles/UniswapPricingHelper.sol";
+import { LenderCommitmentGroupGuards } from "./LenderCommitmentGroupGuards.sol";
 
 
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
@@ -100,7 +101,8 @@ contract LenderCommitmentGroup_Pool_V2 is
 
     uint256 public immutable STANDARD_EXPANSION_FACTOR = 1e18;
 
-    uint256 public immutable MIN_TWAP_INTERVAL = 3;
+    /// @notice Minimum TWAP (seconds) for every hop of poolOracleRoutes, enforced in initialize and setPriceRoute.
+    uint256 public immutable MIN_TWAP_INTERVAL = LenderCommitmentGroupGuards.MIN_TWAP_INTERVAL;
 
     uint256 public immutable UNISWAP_EXPANSION_FACTOR = 2**96;
 
@@ -141,8 +143,8 @@ contract LenderCommitmentGroup_Pool_V2 is
 
 
 
-   // uint256 immutable public DEFAULT_WITHDRAW_DELAY_TIME_SECONDS = 300;
-   // uint256 immutable public MAX_WITHDRAW_DELAY_TIME = 86400;
+    uint256 immutable public DEFAULT_WITHDRAW_DELAY_TIME_SECONDS = 300;
+    uint256 immutable public MAX_WITHDRAW_DELAY_TIME = 2592000;
 
     mapping(uint256 => bool) public activeBids;
     mapping(uint256 => uint256) public activeBidsAmountDueRemaining;
@@ -164,6 +166,15 @@ contract LenderCommitmentGroup_Pool_V2 is
     bool public liquidationAuctionPaused;
  
     mapping(address => bool) public withdrawDelayBypassForAccount;
+
+    // ---- appended storage (new state goes below this line only) ----
+
+    /// @notice Borrow cap per time window and max price deviation at borrow time. All zero (disabled) by default.
+    LenderCommitmentGroupGuards.BorrowLimits public borrowLimits;
+
+    event PriceRouteUpdated(bytes32 oldRouteHash, bytes32 newRouteHash);
+    event BorrowLimitsSet(uint256 maxBorrowPerWindow, uint32 borrowWindowSeconds);
+    event MaxPriceDeviationSet(uint16 maxPriceDeviationBps);
 
     event PoolInitialized(
         address indexed principalTokenAddress,
@@ -232,14 +243,24 @@ contract LenderCommitmentGroup_Pool_V2 is
 
 
     modifier onlyProtocolOwner() {
-        require(
-            msg.sender == Ownable(address(TELLER_V2)).owner(),
-            "OO"
-        );
+        _requireProtocolOwner();
         _;
     }
 
     modifier onlyProtocolPauser() {
+        _requireProtocolPauser();
+        _;
+    }
+
+    // modifier bodies live in functions so each use does not copy the external call into the bytecode
+    function _requireProtocolOwner() internal view {
+        require(
+            msg.sender == Ownable(address(TELLER_V2)).owner(),
+            "OO"
+        );
+    }
+
+    function _requireProtocolPauser() internal view {
 
         address pausingManager = IHasProtocolPausingManager( address(TELLER_V2) ).getProtocolPausingManager();
 
@@ -247,7 +268,6 @@ contract LenderCommitmentGroup_Pool_V2 is
            IProtocolPausingManager( pausingManager ).isPauser(msg.sender)  ,
             "OP"
         );
-        _;
     }
 
     modifier bidIsActiveForGroup(uint256 _bidId) {
@@ -303,7 +323,7 @@ contract LenderCommitmentGroup_Pool_V2 is
          
         marketId = _commitmentGroupConfig.marketId;
 
-        withdrawDelayTimeSeconds = 300;
+        withdrawDelayTimeSeconds = DEFAULT_WITHDRAW_DELAY_TIME_SECONDS;
 
         //in order for this to succeed, first, the SmartCommitmentForwarder needs to be a trusted forwarder for the market         
         ITellerV2Context(TELLER_V2).approveMarketForwarder(
@@ -323,12 +343,9 @@ contract LenderCommitmentGroup_Pool_V2 is
       
         require( liquidityThresholdPercent <= 10000, "ILTP"); 
 
-        for (uint256 i = 0; i < _poolOracleRoutes.length; i++) {
-            poolOracleRoutes.push(_poolOracleRoutes[i]);
-        }
-
-
-        require(poolOracleRoutes.length >= 1 && poolOracleRoutes.length <= 2, "PRL");
+        // 1 or 2 hops, each with twapInterval >= MIN_TWAP_INTERVAL. The venue pools must already
+        // have enough observation cardinality for that window, or pricing reverts ("OLD").
+        LenderCommitmentGroupGuards.setPoolOracleRoutes(poolOracleRoutes, _poolOracleRoutes);
         
        
         emit PoolInitialized(
@@ -393,6 +410,14 @@ contract LenderCommitmentGroup_Pool_V2 is
              _collateralAmount   >=
                 requiredCollateral,
             "C"
+        );
+
+        // borrow cap per window and TWAP-vs-short-window price deviation (both off unless set)
+        LenderCommitmentGroupGuards.beforeBorrowPoolRoutes(
+            borrowLimits,
+            poolOracleRoutes,
+            UNISWAP_PRICING_HELPER,
+            _principalAmount
         );
  
         principalToken.safeApprove(address(TELLER_V2), _principalAmount);
@@ -1148,6 +1173,58 @@ contract LenderCommitmentGroup_Pool_V2 is
         
         withdrawDelayBypassForAccount[_addr] = _bypass;
        
+    }
+
+    /**
+     * @notice Sets the delay time for withdrawing shares. Only Protocol Owner.
+     * @param _seconds Delay time in seconds, strictly less than MAX_WITHDRAW_DELAY_TIME.
+     */
+    function setWithdrawDelayTime(uint256 _seconds) 
+    external 
+    onlyProtocolOwner {
+        require( _seconds < MAX_WITHDRAW_DELAY_TIME , "WD");
+
+        withdrawDelayTimeSeconds = _seconds;
+    }
+
+    /**
+     * @notice Replaces the pool's oracle routes. Only Protocol Owner.
+     * @dev 1 or 2 hops, each with twapInterval >= MIN_TWAP_INTERVAL (1800s). Every venue pool in the
+     *      route must already hold enough observation history for that window
+     *      (increaseObservationCardinalityNext, then wait >= 30 min), otherwise every borrow reverts ("OLD").
+     *      Emits PriceRouteUpdated(keccak256(abi.encode(old routes)), keccak256(abi.encode(new routes))).
+     */
+    function setPriceRoute(IUniswapPricingLibrary.PoolRouteConfig[] calldata _poolOracleRoutes)
+    external
+    onlyProtocolOwner {
+        (bytes32 oldRouteHash, bytes32 newRouteHash) = LenderCommitmentGroupGuards
+            .setPoolOracleRoutes(poolOracleRoutes, _poolOracleRoutes);
+
+        emit PriceRouteUpdated(oldRouteHash, newRouteHash);
+    }
+
+    /**
+     * @notice Caps the principal lent per window. 0 for either value disables the cap. Only Protocol Owner.
+     * @dev Fixed windows: the first loan at or after the end of a window starts the next one.
+     *      Changing the cap does not reset the amount already lent in the current window.
+     * @param _maxBorrowPerWindow Max principal per window, in principal token units.
+     * @param _borrowWindowSeconds Window length in seconds.
+     */
+    function setBorrowLimits(uint256 _maxBorrowPerWindow, uint32 _borrowWindowSeconds)
+    external
+    onlyProtocolOwner {
+        LenderCommitmentGroupGuards.setBorrowLimits(borrowLimits, _maxBorrowPerWindow, _borrowWindowSeconds);
+    }
+
+    /**
+     * @notice When a loan is accepted, revert if the route's price at its TWAP and at a 60s TWAP
+     *         differ by more than this many basis points. 0 disables. Only Protocol Owner.
+     * @dev The venue pools need observation history for 60s as well (covered once 1800s is).
+     */
+    function setMaxPriceDeviationBps(uint16 _maxPriceDeviationBps)
+    external
+    onlyProtocolOwner {
+        LenderCommitmentGroupGuards.setMaxPriceDeviationBps(borrowLimits, _maxPriceDeviationBps);
     }
     
 

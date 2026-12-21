@@ -180,7 +180,7 @@ contract SwapRolloverLoan_Unit_Test is Testable {
          routes[0] = IUniswapPricingLibrary.PoolRouteConfig({
             pool: 0xbe352daF66af94ccF2012a154a67DAEF95FAcB91,
             zeroForOne: true,
-            twapInterval: 1800, // >= MIN_TWAP_INTERVAL
+            twapInterval: 5,
             token0Decimals: 18,
             token1Decimals: 18
         });

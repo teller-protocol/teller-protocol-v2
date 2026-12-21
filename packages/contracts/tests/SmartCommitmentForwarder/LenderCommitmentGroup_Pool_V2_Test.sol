@@ -119,7 +119,7 @@ contract LenderCommitmentGroup_Pool_V2_Test is Testable {
         });
 
           bool zeroForOne = false;
-          uint32 twapInterval = 1800; // >= MIN_TWAP_INTERVAL
+          uint32 twapInterval = 0;
 
 
           IUniswapPricingLibrary.PoolRouteConfig
@@ -174,7 +174,7 @@ contract LenderCommitmentGroup_Pool_V2_Test is Testable {
         });
 
         bool zeroForOne = false;
-        uint32 twapInterval = 1800; // >= MIN_TWAP_INTERVAL
+        uint32 twapInterval = 0;
 
         IUniswapPricingLibrary.PoolRouteConfig
             memory routeConfig = IUniswapPricingLibrary.PoolRouteConfig({

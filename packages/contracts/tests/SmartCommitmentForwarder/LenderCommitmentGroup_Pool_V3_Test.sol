@@ -11,7 +11,6 @@ import {MarketRegistry} from "../../contracts/MarketRegistry.sol";
 import {SmartCommitmentForwarder} from "../../contracts/LenderCommitmentForwarder/SmartCommitmentForwarder.sol";
 import {TellerV2SolMock} from "../../contracts/mock/TellerV2SolMock.sol";
 import {MockPriceAdapter} from "../../contracts/mock/MockPriceAdapter.sol";
-import {PriceAdapterUniswapV3} from "../../contracts/price_adapters/PriceAdapterUniswapV3.sol";
 import { PaymentType, PaymentCycleType } from "../../contracts/libraries/V2Calculations.sol";
 import { LoanDetails, Payment, BidState , Bid, Terms } from "../../contracts/TellerV2Storage.sol";
 
@@ -83,17 +82,14 @@ contract LenderCommitmentGroup_Pool_V3_Test is Testable {
     }
 
     function _buildPriceAdapterRoute() internal view returns (bytes memory) {
-        // The mock adapter ignores the content, but the pool decodes it as a price-adapter
-        // route (PoolRoute[]) and requires every hop to use twapInterval >= MIN_TWAP_INTERVAL.
-        PriceAdapterUniswapV3.PoolRoute[] memory hops = new PriceAdapterUniswapV3.PoolRoute[](1);
-        hops[0] = PriceAdapterUniswapV3.PoolRoute({
-            pool: address(collateralToken),
-            zeroForOne: false,
-            twapInterval: 1800,
-            token0Decimals: 18,
-            token1Decimals: 18
-        });
-        return abi.encode(hops);
+        // Encode a dummy route - the mock adapter doesn't care about content
+        // but registerPriceRoute needs non-empty bytes
+        bytes memory route = abi.encode(
+            address(principalToken),
+            address(collateralToken),
+            uint32(5)
+        );
+        return route;
     }
 
     function initialize_group_contract() public {

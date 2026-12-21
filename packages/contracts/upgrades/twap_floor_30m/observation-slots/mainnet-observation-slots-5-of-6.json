@@ -1,0 +1,108 @@
+{
+  "version": "1.0",
+  "chainId": "1",
+  "createdAt": 1797853588902,
+  "meta": {
+    "name": "mainnet-observation-slots-5-of-6",
+    "description": "Raise Uniswap V3 observation slots so these pools can answer a 30-minute TWAP. increaseObservationCardinalityNext only adds storage slots; it changes no price or balance, and anyone may call it.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0x9E3bfee4C6b4D28b5113E4786A1D9812eB3D2Db6"
+  },
+  "transactions": [
+    {
+      "to": "0x4e0f19d310c31be732bae1a53b465087fdbdeab8",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "observationCardinalityNext",
+            "type": "uint16"
+          }
+        ],
+        "name": "increaseObservationCardinalityNext",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "observationCardinalityNext": "100"
+      }
+    },
+    {
+      "to": "0xe9f1e2ef814f5686c30ce6fb7103d0f780836c67",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "observationCardinalityNext",
+            "type": "uint16"
+          }
+        ],
+        "name": "increaseObservationCardinalityNext",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "observationCardinalityNext": "100"
+      }
+    },
+    {
+      "to": "0x5c95d4b1c3321cf898d25949f41d50be2db5bc1d",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "observationCardinalityNext",
+            "type": "uint16"
+          }
+        ],
+        "name": "increaseObservationCardinalityNext",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "observationCardinalityNext": "100"
+      }
+    },
+    {
+      "to": "0x9c0df79f119be0fc4107c6c49d8ca45e587b1a1b",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "observationCardinalityNext",
+            "type": "uint16"
+          }
+        ],
+        "name": "increaseObservationCardinalityNext",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "observationCardinalityNext": "100"
+      }
+    },
+    {
+      "to": "0x05391bd57d8c6fb30d9c39f6618f2207893922dc",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "observationCardinalityNext",
+            "type": "uint16"
+          }
+        ],
+        "name": "increaseObservationCardinalityNext",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "observationCardinalityNext": "100"
+      }
+    }
+  ]
+}

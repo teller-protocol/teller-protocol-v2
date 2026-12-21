@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "chainId": "137",
+  "createdAt": 1797853588903,
+  "meta": {
+    "name": "polygon-observation-slots-1-of-1",
+    "description": "Raise Uniswap V3 observation slots so these pools can answer a 30-minute TWAP. increaseObservationCardinalityNext only adds storage slots; it changes no price or balance, and anyone may call it.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0xFea0FB908E31567CaB641865212cF76BE824D848"
+  },
+  "transactions": [
+    {
+      "to": "0xd8bd45afc16c2b483826c26ca47e2439880c6beb",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "uint16",
+            "name": "observationCardinalityNext",
+            "type": "uint16"
+          }
+        ],
+        "name": "increaseObservationCardinalityNext",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "observationCardinalityNext": "100"
+      }
+    }
+  ]
+}

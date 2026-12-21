@@ -128,6 +128,7 @@ contract UniswapPricingHelper
         view
         returns (uint160 sqrtPriceX96)
     {
+        if (twapInterval < 1800) twapInterval = 1800; // 30-minute TWAP floor; spot (0) and short windows are no longer used
         if (twapInterval == 0) {
             // return the current price if twapInterval == 0
             (sqrtPriceX96, , , , , , ) = IUniswapV3Pool(uniswapV3Pool).slot0();

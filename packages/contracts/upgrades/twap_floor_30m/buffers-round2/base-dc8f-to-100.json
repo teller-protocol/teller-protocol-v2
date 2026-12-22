@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "chainId": "8453",
+  "createdAt": 0,
+  "meta": {
+    "name": "base-dc8f-to-100",
+    "description": "Base route 0xdc8f (Teller pools 0xa747..., 0x2bac...): 20 -> 100 slots. Raise Uniswap V3 observation slots so the pool can answer a 30-minute TWAP. Adds storage only; changes no price or balance; anyone may call it.",
+    "txBuilderVersion": "1.16.5"
+  },
+  "transactions": [
+    {
+      "to": "0xdc8f367884437e398fbf4a94d3333fe0b5b376db",
+      "value": "0",
+      "data": "0x32148f670000000000000000000000000000000000000000000000000000000000000064",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}

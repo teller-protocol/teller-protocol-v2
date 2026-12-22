@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "chainId": "42161",
+  "createdAt": 0,
+  "meta": {
+    "name": "arbitrum-APE-borrow-off",
+    "description": "USDC/APE pool: its price route 0xbfe1 has zero liquidity. Cap 72,350 -> 1 stops new borrows (0 would mean NO cap). Repay, withdraw and liquidate are untouched. setMaxPrincipalPerCollateralAmount, pool owner only; affects new borrows only.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0x6ed96705c0e7ae2fc3016e1a570cfd2a99b95ff0"
+  },
+  "transactions": [
+    {
+      "to": "0x84868a18f0c7602dbe9613d12d544b5f4c3dff95",
+      "value": "0",
+      "data": "0x80bde5ac0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}

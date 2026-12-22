@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "chainId": "747474",
+  "createdAt": 0,
+  "meta": {
+    "name": "katana-42c0-to-1500",
+    "description": "Katana route 0x42c0 (Teller pools 0x6fae..., 0x714d...): 1000 -> 1500 slots. Raise Uniswap V3 observation slots so the pool can answer a 30-minute TWAP. Adds storage only; changes no price or balance; anyone may call it.",
+    "txBuilderVersion": "1.16.5"
+  },
+  "transactions": [
+    {
+      "to": "0x42c00599d9008e56e4e2e570ca27ea46eae5d89a",
+      "value": "0",
+      "data": "0x32148f6700000000000000000000000000000000000000000000000000000000000005dc",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}

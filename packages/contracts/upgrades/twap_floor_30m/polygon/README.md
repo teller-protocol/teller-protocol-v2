@@ -39,3 +39,25 @@ local patched build. Storage: the helper has no state variables, so the layout c
    `hashOperation`). The inner `upgrade` simulated from the timelock: succeeds.
 
 Rollback: the same two-step timelock flow with `upgrade(helperProxy, 0xb37da61a66b241b44f2f6fe99167b7ada79d1c8d)`.
+
+## Executed and verified (22 Dec 2026)
+
+- Helper proxy implementation slot = `0x9796f3d1e7c71d0db60f51634fa38eef75a4a020`; timelock `isOperationDone(0xd8b7…33d6)` = true.
+- Floor live: `getUniswapPriceRatioForPoolRoutes` on route `0xa4d8…28d9` returns the same value for `twapInterval` 5 and 1800 (1474889760).
+- Both pools still price: `calculateCollateralRequiredToBorrowPrincipal` = 0.001357 WETH per 1 USDC on `0xe25c…ecda`
+  (200% at ETH ≈ $1,475) and 4,424.67 USDC per 1 WETH on `0x9fc3…8da3` (300%).
+
+### No breaking changes
+
+- **Bytecode**: old (`0xb37d…`, rebuilt from verified source) vs new creation code differ by one inserted block of
+  12 instructions, `PUSH2 0x0708 DUP3 PUSH4 0xffffffff AND LT ISZERO PUSH2 … JUMPI PUSH2 0x0708 SWAP2 POP JUMPDEST`
+  (= `if (twapInterval < 1800) twapInterval = 1800`), plus the metadata tail. Nothing else moved.
+- **ABI**: same three functions, same selectors (`getUniswapPriceRatioForPool`, `getUniswapPriceRatioForPoolRoutes`,
+  `getPrincipalForCollateralForPoolRoutes`). No PUSH4 constant was added or removed.
+- **Storage / init**: the helper has no state variables and no initializer; ProxyAdmin and its owner are unchanged.
+- **Callers**: the pools use the helper only to size new borrows. Repayment, withdrawal and liquidation
+  (`liquidateDefaultedLoanWithIncentive`) do not read the oracle, so they cannot be blocked by it.
+- **Behaviour change, by design**: routes with `twapInterval` < 1800 now get a 30-minute TWAP. A route pool whose
+  observation buffer is shorter than 30 minutes makes new borrows revert with `OLD` (fail-closed). Route `0xa4d8…28d9`
+  has 1000 slots (about 33 minutes at full 2-second block usage); it is being raised to 2000 in two
+  `increaseObservationCardinalityNext` transactions (1500, then 2000) for margin.

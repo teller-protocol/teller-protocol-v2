@@ -24,17 +24,17 @@ with `history 0s`; the latest run is clear, so that was a failed read).
 ## B. Pool-owner calls (caps)
 
 `setMaxPrincipalPerCollateralAmount(uint256)` (selector `0x80bde5ac`) is **pool-owner only** and changes only how much a
-**new** borrow can take; open loans, repay, withdraw and liquidate are untouched. New caps = 1.5x the pool's current
-30-minute price (read from the pool itself via `calculateCollateralRequiredToBorrowPrincipal(1 USDC)`).
+**new** borrow can take; open loans, repay, withdraw and liquidate are untouched. New caps = the pool's current
+30-minute price (cap at or below market, never above) (read from the pool itself via `calculateCollateralRequiredToBorrowPrincipal(1 USDC)`).
 
 | File | Pool | Owner that signs | Cap now → new |
 |---|---|---|---|
-| `pool-caps/ethereum-DMT-cap.json` | ETH USDC/DMT 0xe934c98f… | Safe 0x6ED9…5ff0 (1 signer) | 2,176,600 (4.6x price) → **706,000** |
-| `pool-caps/base-DRB-cap.json` | Base USDC/DRB 0x67867f39… | Safe 0x6ED9…5ff0 | 237 (2.7x) → **130** |
+| `pool-caps/ethereum-DMT-cap.json` | ETH USDC/DMT 0xe934c98f… | Safe 0x6ED9…5ff0 (1 signer) | 2,176,600 (4.6x price) → **471,000** |
+| `pool-caps/base-DRB-cap.json` | Base USDC/DRB 0x67867f39… | Safe 0x6ED9…5ff0 | 237 (2.7x) → **87** |
 | `pool-caps/arbitrum-APE-borrow-off.json` | Arb USDC/APE 0x84868a18… | Safe 0x6ED9…5ff0 | 72,350 → **1** = borrowing off (its price route has zero liquidity). Not 0: 0 means *no cap* |
-| `pool-caps/base-CLANKER-cap.json` | Base USDC/CLANKER 0x6f83bbe5… | 0x495f…5ada (not a Safe: send from that wallet) | 27,460,000 (3.3x) → **12,400,000** |
+| `pool-caps/base-CLANKER-cap.json` | Base USDC/CLANKER 0x6f83bbe5… | 0x495f…5ada (not a Safe: send from that wallet) | 27,460,000 (3.3x) → **8,277,000** |
 
-Left alone: AAVE, ONDO (1.15x), PAXG (1.34x), WETH (1.57x at a 200% ratio; the WETH/USDC pool can't be pushed for 30 min).
+Same rule not yet applied to the other pools still above market: AAVE, ONDO (1.15x), PAXG (1.34x), WETH (1.57x), APU (1.48x), KTA (1.36x), WQUIL (~2.1x).
 
 ## C. The upgrade, per chain
 

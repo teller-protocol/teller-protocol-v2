@@ -4,7 +4,7 @@
   "createdAt": 0,
   "meta": {
     "name": "ethereum-DMT-cap",
-    "description": "USDC/DMT pool: cap 2,176,600 (2.18 USDC per DMT, 4.6x the 30-min TWAP 0.471) -> 706,000 (0.706 USDC, 1.5x). setMaxPrincipalPerCollateralAmount, pool owner only; affects new borrows only.",
+    "description": "USDC/DMT pool: cap 2,176,600 (2.18 USDC per DMT, 4.6x the 30-min TWAP 0.471) -> 471,000 (0.471 USDC = the TWAP; cap never above market). setMaxPrincipalPerCollateralAmount, pool owner only; affects new borrows only.",
     "txBuilderVersion": "1.16.5",
     "createdFromSafeAddress": "0x6ed96705c0e7ae2fc3016e1a570cfd2a99b95ff0"
   },
@@ -12,7 +12,7 @@
     {
       "to": "0xe934c98fe4bb38a5aff1bdf7f1460b84815d27b4",
       "value": "0",
-      "data": "0x80bde5ac00000000000000000000000000000000000000000000000000000000000ac5d0",
+      "data": "0x80bde5ac0000000000000000000000000000000000000000000000000000000000072fd8",
       "contractMethod": null,
       "contractInputsValues": null
     }

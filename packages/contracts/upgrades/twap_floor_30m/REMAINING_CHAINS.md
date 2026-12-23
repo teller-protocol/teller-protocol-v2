@@ -18,3 +18,18 @@ Safes 0x654d… (Robinhood, Arc) and every Safe above include the team signer 0x
 
 Katana: helper deployed through CreateX (step 1), then `python3 chains/make_upgrade_txs.py katana pool-deploy <HELPER>`,
 initialize + transferOwnership to 0x7b0f…e363 as on Ethereum, then `... katana safe <IMPL>` for the schedule/execute batches.
+
+## Done 23 Dec 2026: Katana, BSC, Robinhood
+
+Executed via each chain's Safe -> timelock (180 s). Checked on-chain after execution:
+beacon.implementation() = new impl, isOperationDone = true, live pool UNISWAP_PRICING_HELPER = new helper,
+and pool reads that go through the helper return without reverting.
+
+| Chain | Beacon | New impl | Helper | Rollback impl |
+|---|---|---|---|---|
+| Katana | 0x8aadb10450dc7e9814ab77bdad8a96f006aebff0 | 0x1f743ee1dd846d4a7bdeca45201e4461cb8e2d02 | 0xdbf2e66a57fdaceaa3cd3e6ae90d1d39255f3668 | 0x7848585b707f54ccf7044f8c82cf53f43100dc83 |
+| BSC | 0x645b73af74d14b488ec296a5c0d00270ddd17cd6 | 0x7ec1bb15c90c7203bf94b2b761b82c8485ff5495 | 0xb086f7b20688f0317bdfdcf8bbb720ab5cd6edf5 | 0xf6e926d7282ba2dc1bd580da36420d2067bec4a3 |
+| Robinhood | 0xcb40254df172a0a76160d69efddda9059fe40b40 | 0xa7059e1738ef9f5c8869e94614e862c5fcc44772 | 0xe0ed9029c6f4ee3f08d03b60ad470d5aba05eec8 | 0x629f52b55c21458e5ecad8da9f359a997a2c3992 |
+
+Rollback: `python3 chains/make_upgrade_txs.py <chain> safe <rollback impl>`.
+Skipped (too little liquidity): HyperEVM, XDC, Optimism, Arc. ApeChain not read.

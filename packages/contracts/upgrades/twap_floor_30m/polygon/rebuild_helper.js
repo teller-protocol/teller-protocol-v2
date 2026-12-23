@@ -79,7 +79,7 @@ const patched = build(true);
 const outDir = __dirname;
 fs.writeFileSync(outDir + '/live_rebuild.hex', live.bytecode);
 fs.writeFileSync(outDir + '/patched.hex', patched.bytecode);
-fs.writeFileSync(outDir + '/patched_input.json', JSON.stringify(patched.input));
+fs.writeFileSync(outDir + '/standard-json-input.json', JSON.stringify(patched.input));
 fs.writeFileSync(outDir + '/abi.json', JSON.stringify(patched.abi));
 console.log('solc', solc.version());
 console.log('live rebuild bytes', live.bytecode.length / 2, 'stripped sha-ish len', strip(live.bytecode).length / 2);

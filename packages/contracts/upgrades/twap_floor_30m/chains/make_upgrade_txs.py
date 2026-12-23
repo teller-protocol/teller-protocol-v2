@@ -60,6 +60,12 @@ CHAINS = {
                      tx='0x9c1c9e2bcdd2470d86a58b4ad92885017f5ba4d5ce80232bcaad85d606d386c6', code='ebac0e039c5b304b',
                      args=['90d08f8df66dfde93801783ff7a36876453dae75', 'b7695470e9c8d6e84f4786c240960b7822106b63',
                            '0bfbcf9fa4f9c56b0f40a671ad40e0805a091865', '8aadb10450dc7e9814ab77bdad8a96f006aebff0']),
+    'robinhood': dict(id=4663, beacon='0xcb40254df172a0a76160d69efddda9059fe40b40',
+                     timelock='0x81b014d0318361d646f7930d27c174d104724106', delay=180, safe='0x654dc22cc48ca029a0ead3bf66e73bf2db71ea28',  # getMinDelay 180 read 23 Dec
+                     old_impl='0x629f52b55c21458e5ecad8da9f359a997a2c3992',
+                     tx=None, code='38e0cc27c53889ac',  # 0.8.24 build; pool-deploy data made by hand, see robinhood/README.md
+                     args=['8ca0de7d034ca7eec2f014985e7afbbd9b541fc9', 'c0adf3fed5ab7318be5eb3ef1d553b0f80d2c98f',
+                           '1f7d7550b1b028f7571e69a784071f0205fd2efa', 'd90151ce4603fa18624451ba3b2b0d7d75c5dca3']),
     'hyperevm': dict(id=999, beacon='0x0efd3e33ba2ede028e50a3e7f81e084996d161aa',
                      timelock='0xbf4e3fea276057d0b26f52141557c835a7e2d534', delay=180, safe='0x004573e17574634a48ca808cf1df75f01e906e43',  # PROPOSER_ROLE confirmed 23 Dec, 2-of-n Safe
                     

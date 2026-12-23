@@ -40,25 +40,29 @@ CHAINS = {
                      args=['5cfd3aed08a444be32839bd911ebecd688861164', '0848e884b2dbb63727aa3216b921c279f6dc9a91',
                            '1f98431c8ad98523631ae4a59f267346ea31f984', '223c55e957ce9b30982af2353199cb48e7b204ca']),
     'optimism': dict(id=10, beacon='0xb0809780baa3157345aeeb529ae88c81c51b9226',
-                     timelock='0x6b1ec259a35005b7562c92f42c490f39131ff1d8', delay=180, safe=None,
+                     timelock='0x6b1ec259a35005b7562c92f42c490f39131ff1d8', delay=180, safe='0xe50a07b402adc5a22e03e58148dec4a18f018b1e',  # PROPOSER_ROLE confirmed 23 Dec, 2-of-n Safe
+                    
                      old_impl='0x6a35d5cc0e89a3bed41d01e40b777d185efc721c',
                      tx='0x49f5d68a3f40791503df60d1ed23582392b4138dc50f4029ddd3fa9755b05977', code='3dc10eaf9805af75',
                      args=['7c9cdf020e476704702a5c82e52c7539d26b0a94', 'e9d02c0e0449a396a09a42fe03ff06300c972db5',
                            '1f98431c8ad98523631ae4a59f267346ea31f984', '8794503627477dd89f028571e86fc515f642a480']),
     'katana':   dict(id=747474, beacon='0x8aadb10450dc7e9814ab77bdad8a96f006aebff0',
-                     timelock='0xfa87381128aaf95fb637bba0b760ba2f9970c2b5', delay=180, safe=None,
+                     timelock='0xfa87381128aaf95fb637bba0b760ba2f9970c2b5', delay=180, safe='0x7b0f8d1cff60cd479b5f4a69815ab90073f5e363',  # PROPOSER_ROLE confirmed 23 Dec, 2-of-n Safe
+                    
                      old_impl='0x7848585b707f54ccf7044f8c82cf53f43100dc83',
                      tx='0xfc74b332f829b3fa2ce2713add8c983416b2e5a8d6397a8a3a43c82baef4014f', code='3dc10eaf9805af75',
                      args=['f7b14778035feaf44540a0bc1d4ed859bcb28229', '9fa5a22a3c0b8030147d363f68a763deb9f00acb',
                            '203e8740894c8955cb8950759876d7e7e45e04c1', '26e2bd4f67136a7929dfe82bd6392633eb5610c2']),
     'bsc':      dict(id=56, beacon='0x645b73af74d14b488ec296a5c0d00270ddd17cd6',
-                     timelock='0xbf4e3fea276057d0b26f52141557c835a7e2d534', delay=180, safe=None,
+                     timelock='0xbf4e3fea276057d0b26f52141557c835a7e2d534', delay=180, safe='0x058057c8a9eb3b93d9f3638d047c98034f45f95e',  # PROPOSER_ROLE confirmed 23 Dec, 2-of-n Safe
+                    
                      old_impl='0xf6e926d7282ba2dc1bd580da36420d2067bec4a3',
                      tx='0x9c1c9e2bcdd2470d86a58b4ad92885017f5ba4d5ce80232bcaad85d606d386c6', code='ebac0e039c5b304b',
                      args=['90d08f8df66dfde93801783ff7a36876453dae75', 'b7695470e9c8d6e84f4786c240960b7822106b63',
                            '0bfbcf9fa4f9c56b0f40a671ad40e0805a091865', '8aadb10450dc7e9814ab77bdad8a96f006aebff0']),
     'hyperevm': dict(id=999, beacon='0x0efd3e33ba2ede028e50a3e7f81e084996d161aa',
-                     timelock='0xbf4e3fea276057d0b26f52141557c835a7e2d534', delay=180, safe=None,
+                     timelock='0xbf4e3fea276057d0b26f52141557c835a7e2d534', delay=180, safe='0x004573e17574634a48ca808cf1df75f01e906e43',  # PROPOSER_ROLE confirmed 23 Dec, 2-of-n Safe
+                    
                      old_impl='0x437b82f48cd7e60742c87f4df45ecf13b6ca935c',
                      tx='0x9c3cc345ce97c66afd2848b16cca55f4c17010e42873122c4d2b83e27403b188', code='8b6505293cd27bc8',
                      args=['90d08f8df66dfde93801783ff7a36876453dae75', '48ee9c344d5c6d202f4b3225a694957a3412008d',

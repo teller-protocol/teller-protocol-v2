@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "chainId": "1",
+  "createdAt": 0,
+  "meta": {
+    "name": "Ethereum: pause borrowing on the two DMT/USDC pools",
+    "description": "pauseBorrowing() on 0xe934c98f (lends USDC against DMT, 7,912.9 USDC idle) and 0xa7a253ef (the reverse, empty). DMT moves faster than the 30-minute average these pools lend at: on 24 Dec it valued DMT up to 28.8% above spot. Repayments, withdrawals and liquidations keep working. unpauseBorrowing() (0x167c6314) undoes it.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0x9E3bfee4C6b4D28b5113E4786A1D9812eB3D2Db6"
+  },
+  "transactions": [
+    { "to": "0xe934c98fe4bb38a5aff1bdf7f1460b84815d27b4", "value": "0", "data": "0x475d9694", "contractMethod": null, "contractInputsValues": null },
+    { "to": "0xa7a253efc7e631f42e1a66d497f178c033afaa81", "value": "0", "data": "0x475d9694", "contractMethod": null, "contractInputsValues": null }
+  ]
+}

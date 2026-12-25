@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "chainId": "1",
+  "createdAt": 0,
+  "meta": {
+    "name": "ethereum-DMT-borrow-off",
+    "description": "Both USDC/DMT pools: setMaxPrincipalPerCollateralAmount(1), i.e. 1 wei of USDC per DMT, so no meaningful new loan can be taken (0 would mean no cap). Pool owner only. Repay, withdraw and liquidations are unaffected. Undo: set it back to 471000.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0x6ed96705c0e7ae2fc3016e1a570cfd2a99b95ff0"
+  },
+  "transactions": [
+    { "to": "0xe934c98fe4bb38a5aff1bdf7f1460b84815d27b4", "value": "0", "data": "0x80bde5ac0000000000000000000000000000000000000000000000000000000000000001", "contractMethod": null, "contractInputsValues": null },
+    { "to": "0xa7a253efc7e631f42e1a66d497f178c033afaa81", "value": "0", "data": "0x80bde5ac0000000000000000000000000000000000000000000000000000000000000001", "contractMethod": null, "contractInputsValues": null }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "chainId": "1",
+  "createdAt": 0,
+  "meta": {
+    "name": "ethereum-DMT-pool-withdraw-all",
+    "description": "Lender Safe 0xbcec...025b withdraws all its USDC from the USDC/DMT pool 0xe934...27b4: redeem(6804900000 shares, receiver = this Safe, owner = this Safe). Simulated 2026-12-25: returns 7,911.745738 USDC. Shares are burned, so there are no more shares in the pool to undo. Fails if the Safe's share balance changes before execution.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0xbcecb01aa1a34121ffb839b4a0a810a95d2f025b"
+  },
+  "transactions": [
+    {
+      "to": "0xe934c98fe4bb38a5aff1bdf7f1460b84815d27b4",
+      "value": "0",
+      "data": "0xba08765200000000000000000000000000000000000000000000000000000001959a88a0000000000000000000000000bcecb01aa1a34121ffb839b4a0a810a95d2f025b000000000000000000000000bcecb01aa1a34121ffb839b4a0a810a95d2f025b",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}
